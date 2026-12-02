@@ -331,39 +331,61 @@ into account as well.
 
 ## <a id="supported-technologies"></a>Supported Technologies and Roadmap
 
-CoGuard currently supports the the auto-discovery of configuration files inside
+CoGuard currently supports the auto-discovery of configuration files inside
 Docker containers, folders and cloud configuration exports. The full list of configurations files
 can be found
 [in this folder](https://github.com/coguardio/coguard-cli/tree/master/src/coguard_cli/discovery/config_file_finders).
 
 - Supported Applications &amp; Infrastructure as Code
+    - Ansible
+    - Apache Atlas
+    - Apache Cassandra
+    - Apache Druid
+    - Apache Hadoop (HDFS)
+    - Apache Hadoop YARN
+    - Apache HBase
+    - Apache Hive
     - Apache Kafka
+    - Apache Knox
+    - Apache NiFi
+    - Apache Ozone
+    - Apache Ranger
+    - Apache Solr
+    - Apache Spark
     - Apache Tomcat
     - Apache WebServer
+    - Apache ZooKeeper
+    - Azure Resource Manager (ARM) templates
+    - BitBucket Pipelines
+    - Chef Infra Server
     - CloudFormation
+    - Docker Compose
+    - Docker daemon
     - Dockerfile
     - ElasticSearch
+    - Flink
+    - GitHub Actions
+    - Grafana
     - Helm
+    - Jenkins
     - Kerberos
     - Kubernetes
+    - Microsoft IIS
     - MongoDB
     - MySQL
     - Netlify
     - NGINX
+    - OpenAFS
+    - OpenAPI
     - OpenTelemetry Collector
+    - OpenVPN
     - PostgreSQL
+    - Pulumi
+    - RabbitMQ
     - Redis
     - RethinkDB
-    - TerraForm
-    - Ansible
-    - Jenkins
-    - OpenAPI
-    - Apache Cassandra
-    - BitBucket Pipelines
-    - Apache Druid
-    - Apache Spark
-    - Flink
     - SystemD
+    - TerraForm
 - Supported Cloud Hosts
     - AWS
     - Azure
