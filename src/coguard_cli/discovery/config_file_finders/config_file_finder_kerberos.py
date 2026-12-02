@@ -13,6 +13,14 @@ import coguard_cli.discovery.config_file_finders as cff_util
 from coguard_cli.print_colors import COLOR_CYAN, COLOR_TERMINATION
 from coguard_cli.util import convert_string_to_posix_path
 
+# The standard locations of the Kerberos configuration files, keyed by the default
+# file name as known by the CoGuard back-end. `kdc.conf` is the configuration of the
+# key distribution center, `krb5.conf` the one of the clients and libraries.
+KERBEROS_STANDARD_LOCATIONS = {
+    "krb5.conf": ["/etc/krb5.conf"],
+    "kdc.conf": ["/etc/krb5kdc/kdc.conf", "/var/kerberos/krb5kdc/kdc.conf"]
+}
+
 class ConfigFileFinderKerberos(ConfigFileFinder):
     """
     The class to find kerberos configuration files within a file system.
@@ -21,7 +29,8 @@ class ConfigFileFinderKerberos(ConfigFileFinder):
     def _create_temp_location_and_manifest_entry(
             self,
             path_to_file_system: str,
-            location_on_current_machine: str) -> Optional[Tuple[Dict, str]]:
+            location_on_current_machine: str,
+            default_file_name: str = "krb5.conf") -> Optional[Tuple[Dict, str]]:
         """
         Common helper function which creates a temporary folder location for the
         configuration files, and then analyzes include directives. It returns
@@ -63,8 +72,8 @@ class ConfigFileFinderKerberos(ConfigFileFinder):
             "serviceName": "kerberos",
             "configFileList": [
                 {
-                    "fileName": "krb5.conf",
-                    "defaultFileName": "krb5.conf",
+                    "fileName": os.path.basename(location_on_current_machine),
+                    "defaultFileName": default_file_name,
                     "subPath": f"./{convert_string_to_posix_path(loc_within_machine)}",
                     "configFileType": "krb"
                 }
@@ -91,15 +100,44 @@ class ConfigFileFinderKerberos(ConfigFileFinder):
         """
         See the documentation of ConfigFileFinder for reference.
         """
-        standard_location = '/etc/krb5.conf'
-        location_on_current_machine = os.path.join(path_to_file_system, standard_location[1:])
-        if os.path.lexists(location_on_current_machine):
-            print(f"{COLOR_CYAN} Found configuration file {standard_location}{COLOR_TERMINATION}")
-            return self._create_temp_location_and_manifest_entry(
-                path_to_file_system,
-                location_on_current_machine
-            )
-        return None
+        found_entries = []
+        for default_file_name, standard_locations in KERBEROS_STANDARD_LOCATIONS.items():
+            for standard_location in standard_locations:
+                location_on_current_machine = os.path.join(
+                    path_to_file_system,
+                    standard_location[1:]
+                )
+                if not os.path.lexists(location_on_current_machine):
+                    continue
+                print(
+                    f"{COLOR_CYAN} Found configuration file "
+                    f"{standard_location}{COLOR_TERMINATION}"
+                )
+                entry = self._create_temp_location_and_manifest_entry(
+                    path_to_file_system,
+                    location_on_current_machine,
+                    default_file_name
+                )
+                if entry is not None:
+                    found_entries.append(entry)
+                break
+        return self._merge_entries(found_entries)
+
+    @staticmethod
+    def _merge_entries(entries: List[Tuple[Dict, str]]) -> Optional[Tuple[Dict, str]]:
+        """
+        Merges multiple manifest entries for the same Kerberos installation (i.e.
+        `krb5.conf` and `kdc.conf`) into one, by moving all files into the temporary
+        location of the first entry.
+        """
+        if not entries:
+            return None
+        manifest_entry, temp_location = entries[0]
+        for other_manifest_entry, other_temp_location in entries[1:]:
+            shutil.copytree(other_temp_location, temp_location, dirs_exist_ok=True)
+            shutil.rmtree(other_temp_location, ignore_errors=True)
+            manifest_entry["configFileList"].extend(other_manifest_entry["configFileList"])
+        return (manifest_entry, temp_location)
 
     def check_for_config_files_filesystem_search(
             self,
@@ -108,26 +146,31 @@ class ConfigFileFinderKerberos(ConfigFileFinder):
         """
         See the documentation of ConfigFileFinder for reference.
         """
-        standard_name = "krb5.conf"
         result_files = []
         for (dir_path, _, file_names) in os.walk(path_to_file_system):
-            if standard_name in file_names:
-                result_files.append(os.path.join(dir_path, standard_name))
-        results = []
+            for standard_name in KERBEROS_STANDARD_LOCATIONS:
+                if standard_name in file_names:
+                    result_files.append(os.path.join(dir_path, standard_name))
         for result_file in result_files:
             print(
                 f"{COLOR_CYAN}Found file "
                 f"{result_file.replace(path_to_file_system, '')}"
                 f"{COLOR_TERMINATION}"
             )
+        # krb5.conf and kdc.conf residing next to each other belong together.
+        entries_by_dir = {}
+        for result_file in result_files:
             append_candidate = self._create_temp_location_and_manifest_entry(
                 path_to_file_system,
-                result_file
+                result_file,
+                os.path.basename(result_file)
             )
             if append_candidate is None:
                 continue
-            results.append(append_candidate)
-        return results
+            entries_by_dir.setdefault(os.path.dirname(result_file), []).append(
+                append_candidate
+            )
+        return [self._merge_entries(entries) for entries in entries_by_dir.values()]
 
     def check_call_command_in_container(
             self,

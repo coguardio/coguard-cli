@@ -2,6 +2,9 @@
 Tests for the functions in the ConfigFileFinderKerberos class
 """
 
+import os
+import shutil
+import tempfile
 import unittest
 import unittest.mock
 from coguard_cli.discovery.config_file_finders.config_file_finder_kerberos \
@@ -35,25 +38,31 @@ class TestConfigFileFinderKerberos(unittest.TestCase):
 
     def test_check_for_config_files_in_standard_location_existing(self):
         """
-        This checks for the standard location test and sees if the file is
-        existent or not.
+        This checks that krb5.conf and kdc.conf in their standard locations are
+        found and reported as one Kerberos service.
         """
-        with unittest.mock.patch(
-                "os.path.lexists",
-                new_callable=lambda: lambda location: True), \
-             unittest.mock.patch(
-                 ("coguard_cli.discovery.config_file_finders.config_file_"
-                  "finder_kerberos.ConfigFileFinderKerberos._create_temp_"
-                  "location_and_manifest_entry"),
-                 new_callable=lambda: lambda a, b, c: ({"foo": "bar"}, "/etc/bar")
-             ):
+        with tempfile.TemporaryDirectory() as file_system:
+            os.makedirs(os.path.join(file_system, "etc", "krb5kdc"))
+            for file_path in ["etc/krb5.conf", "etc/krb5kdc/kdc.conf"]:
+                with open(os.path.join(file_system, file_path), 'w', encoding='utf-8') as file:
+                    file.write("[libdefaults]\n")
             config_file_finder_kerberos = ConfigFileFinderKerberos()
             result = config_file_finder_kerberos.check_for_config_files_in_standard_location(
-                "foo"
+                file_system
             )
             self.assertIsNotNone(result)
-            self.assertEqual(result[0], {"foo": "bar"})
-            self.assertEqual(result[1], "/etc/bar")
+            manifest, temp_location = result
+            self.assertListEqual(
+                sorted((entry["fileName"], entry["defaultFileName"], entry["subPath"])
+                       for entry in manifest["configFileList"]),
+                [("kdc.conf", "kdc.conf", "./etc/krb5kdc"),
+                 ("krb5.conf", "krb5.conf", "./etc")]
+            )
+            self.assertTrue(os.path.exists(os.path.join(temp_location, "etc", "krb5.conf")))
+            self.assertTrue(
+                os.path.exists(os.path.join(temp_location, "etc", "krb5kdc", "kdc.conf"))
+            )
+            shutil.rmtree(temp_location)
 
     def test_check_for_config_files_filesystem_search_not_existing(self):
         """
@@ -71,25 +80,27 @@ class TestConfigFileFinderKerberos(unittest.TestCase):
 
     def test_check_for_config_files_filesystem_search_existing(self):
         """
-        This checks for the standard location test and sees if the file is
-        existent or not.
+        This checks that krb5.conf and kdc.conf are found anywhere in the file system,
+        and that files in the same directory are grouped into one service.
         """
-        with unittest.mock.patch(
-                "os.walk",
-                new_callable=lambda: lambda location: [("etc", [], ["krb5.conf"])]), \
-                unittest.mock.patch(
-                    ("coguard_cli.discovery.config_file_finders.config_file_"
-                     "finder_kerberos.ConfigFileFinderKerberos._create_temp_"
-                     "location_and_manifest_entry"),
-                    new_callable=lambda: lambda a, b, c: ({"foo": "bar"}, "/etc/bar")
-                ):
+        with tempfile.TemporaryDirectory() as file_system:
+            os.makedirs(os.path.join(file_system, "conf"))
+            os.makedirs(os.path.join(file_system, "other"))
+            for file_path in ["conf/krb5.conf", "conf/kdc.conf", "other/krb5.conf"]:
+                with open(os.path.join(file_system, file_path), 'w', encoding='utf-8') as file:
+                    file.write("[libdefaults]\n")
             config_file_finder_kerberos = ConfigFileFinderKerberos()
             result = config_file_finder_kerberos.check_for_config_files_filesystem_search(
-                "foo"
+                file_system
             )
-            self.assertEqual(len(result), 1)
-            self.assertEqual(result[0][0], {"foo": "bar"})
-            self.assertEqual(result[0][1], "/etc/bar")
+            self.assertEqual(len(result), 2)
+            file_lists = sorted(
+                sorted(entry["defaultFileName"] for entry in manifest["configFileList"])
+                for manifest, _ in result
+            )
+            self.assertListEqual(file_lists, [["kdc.conf", "krb5.conf"], ["krb5.conf"]])
+            for _, temp_location in result:
+                shutil.rmtree(temp_location)
 
     def test_create_temp_location_and_manifest_entry(self):
         """

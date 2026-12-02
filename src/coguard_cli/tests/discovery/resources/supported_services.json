@@ -1,0 +1,301 @@
+{
+  "kerberos": {
+    "mandatoryFilesAndTypes": {
+      "krb5.conf": "krb",
+      "kdc.conf": "krb"
+    }
+  },
+  "mongodb": {
+     "mandatoryFilesAndTypes": {
+       "mongod.conf": "yaml"
+     }
+  },
+  "kafka": {
+    "mandatoryFilesAndTypes": {
+      "server.properties": "properties"
+    }
+  },
+  "hadoop": {
+    "mandatoryFilesAndTypes": {
+      "core-site.xml": "xml",
+      "hdfs-site.xml": "xml"
+    }
+  },
+  "nginx": {
+    "mandatoryFilesAndTypes": {
+      "nginx.conf": "nginx"
+    }
+  },
+  "postgres": {
+    "mandatoryFilesAndTypes": {
+      "postgresql.conf": "properties",
+      "pg_hba.conf": "pg_hba"
+    }
+  },
+  "apache": {
+    "mandatoryFilesAndTypes": {
+      "httpd.conf": "httpd"
+    }
+  },
+  "mysql": {
+    "mandatoryFilesAndTypes": {
+      "my.ini": "mysql"
+    }
+  },
+  "elasticsearch": {
+    "mandatoryFilesAndTypes": {
+      "elasticsearch.yml": "yaml"
+    }
+  },
+  "kubernetes": {
+    "mandatoryFilesAndTypes": {
+      "kube-apiserver.yaml": "yaml",
+      "kube-deployment.yaml": "yaml",
+      "kube-pod.yaml": "yaml",
+      "kube-pod-template.yaml": "yaml",
+      "kube-replication-controller.yaml": "yaml",
+      "kube-replica-set.yaml": "yaml",
+      "kube-stateful-set.yaml": "yaml",
+      "kube-controller-revision.yaml": "yaml",
+      "kube-daemon-set.yaml": "yaml",
+      "kube-job.yaml": "yaml",
+      "kube-cron-job.yaml": "yaml",
+      "kube-horizontal-pod-autoscaler.yaml": "yaml",
+      "kube-priority-class.yaml": "yaml",
+      "kube-controller-manager.yaml": "yaml",
+      "kube-scheduler.yaml": "yaml",
+      "etcd.yaml": "yaml",
+      "encryption-provider-config.yaml": "yaml",
+      "kubelet-configuration.json": "json",
+      "kubelet-configuration.yaml": "yaml"
+    }
+  },
+  "chef": {
+    "mandatoryFilesAndTypes": {
+      "chef-server.rb": "custom"
+    }
+  },
+  "cloudformation": {
+    "mandatoryFilesAndTypes": {
+      "aws_template.yaml": "aws_cfn",
+      "aws_template.json": "aws_cfn"
+    },
+    "isClusterService": true
+  },
+  "azureresourcemanager": {
+    "mandatoryFilesAndTypes": {
+      "template.json": "json"
+    },
+    "isClusterService": true
+  },
+  "dockerfile": {
+    "mandatoryFilesAndTypes": {
+      "Dockerfile": "dockerfile"
+    }
+  },
+  "docker_compose": {
+    "mandatoryFilesAndTypes": {
+      "docker-compose.yml": "yaml"
+    }
+  },
+  "terraform": {
+    "mandatoryFilesAndTypes": {
+      "main.tf": "hcl2"
+    },
+    "isClusterService": true
+  },
+  "microsoft_iis": {
+    "mandatoryFilesAndTypes": {
+      "ApplicationHost.config": "xml",
+      "Administration.config": "xml",
+      "Redirection.config": "xml",
+      "machine.config": "xml",
+      "web.config": "xml"
+    }
+  },
+  "tomcat": {
+    "mandatoryFilesAndTypes": {
+      "server.xml": "xml",
+      "web.xml": "xml",
+      "context.xml": "xml"
+    }
+  },
+  "opentelemetry_collector": {
+    "mandatoryFilesAndTypes": {
+      "config.yaml": "yaml"
+    }
+  },
+  "redis": {
+    "mandatoryFilesAndTypes": {
+      "redis.conf": "redis",
+      "aclfile.conf": "redis"
+    }
+  },
+  "netlify": {
+    "mandatoryFilesAndTypes": {
+      "netlify.toml": "toml",
+      "_headers": "custom"
+    },
+    "isClusterService": true
+  },
+  "ansible": {
+    "mandatoryFilesAndTypes": {
+      "task.yml": "yaml",
+      "playbook.yml": "yaml",
+      "handler.yml": "yaml",
+      "vars.yml": "yaml",
+      "defaults.yml": "yaml",
+      "meta.yml": "yaml",
+      "hostvars.yml": "yaml",
+      "groupvars.yml": "yaml"
+    },
+    "isClusterService": true
+  },
+  "openvpn": {
+    "mandatoryFilesAndTypes": {
+      "server.conf": "properties",
+      "client.conf": "properties"
+    }
+  },
+  "rabbitmq": {
+    "mandatoryFilesAndTypes": {
+      "rabbitmq.conf": "properties"
+    }
+  },
+  "github_actions": {
+    "mandatoryFilesAndTypes": {
+      "action.yml": "yaml"
+    }
+  },
+  "grafana": {
+    "mandatoryFilesAndTypes": {
+      "grafana.ini": "ini"
+    }
+  },
+  "apache_spark": {
+    "mandatoryFilesAndTypes": {
+      "spark-defaults.conf": "properties"
+    }
+  },
+  "apache_druid": {
+    "mandatoryFilesAndTypes": {
+      "runtime.properties": "properties"
+    }
+  },
+  "systemd": {
+    "mandatoryFilesAndTypes": {
+      "service.service": "ini",
+      "timer.timer": "ini",
+      "socket.socket": "ini",
+      "path.path": "ini",
+      "device.device": "ini",
+      "mount.mount": "ini",
+      "swap.swap": "ini",
+      "automount.automount": "ini",
+      "target.target": "ini",
+      "slice.slice": "ini",
+      "scope.scope": "ini",
+      "snapshot.snapshot": "ini",
+      "systemd-system.conf": "ini"
+    }
+  },
+  "open_api": {
+    "mandatoryFilesAndTypes": {
+      "openapi.json": "json",
+      "openapi.yml": "yaml"
+    }
+  },
+  "docker_daemon": {
+    "mandatoryFilesAndTypes": {
+      "daemon.json": "json"
+    }
+  },
+  "rethinkdb": {
+    "mandatoryFilesAndTypes": {
+      "default.conf": "properties"
+    }
+  },
+  "jenkins": {
+    "mandatoryFilesAndTypes": {
+      "config.xml": "xml",
+      "config.yml": "yaml"
+    }
+  },
+  "apache_cassandra": {
+    "mandatoryFilesAndTypes": {
+      "cassandra.yml": "yaml"
+    }
+  },
+  "open_afs": {
+    "mandatoryFilesAndTypes": {
+      "NoAuth": "custom",
+      "KeyFile": "custom",
+      "UserList": "custom",
+      "BosConfig": "custom",
+      "ThisCell": "custom",
+      "CellServDB": "custom"
+    }
+  },
+  "pulumi": {
+    "mandatoryFilesAndTypes": {
+      "main.json": "json",
+      "main.yml": "yaml"
+    },
+    "isClusterService": true
+  },
+  "ozone": {
+    "mandatoryFilesAndTypes": {
+      "ozone-site.xml": "xml"
+    }
+  },
+  "hive": {
+    "mandatoryFilesAndTypes": {
+      "hive-site.xml": "xml"
+    }
+  },
+  "yarn": {
+    "mandatoryFilesAndTypes": {
+      "yarn-site.xml": "xml",
+      "mapred-site.xml": "xml",
+      "container-executor.cfg": "properties"
+    }
+  },
+  "hbase": {
+    "mandatoryFilesAndTypes": {
+      "hbase-site.xml": "xml"
+    }
+  },
+  "zookeeper": {
+    "mandatoryFilesAndTypes": {
+      "zoo.cfg": "properties"
+    }
+  },
+  "knox": {
+    "mandatoryFilesAndTypes": {
+      "gateway-site.xml": "xml"
+    }
+  },
+  "ranger": {
+    "mandatoryFilesAndTypes": {
+      "ranger-admin-site.xml": "xml",
+      "ranger-ugsync-site.xml": "xml"
+    }
+  },
+  "atlas": {
+    "mandatoryFilesAndTypes": {
+      "atlas-application.properties": "properties"
+    }
+  },
+  "solr": {
+    "mandatoryFilesAndTypes": {
+      "solrconfig.xml": "xml",
+      "jaas.conf": "custom"
+    }
+  },
+  "apache_nifi": {
+    "mandatoryFilesAndTypes": {
+      "nifi.properties": "properties",
+      "bootstrap.conf": "properties"
+    }
+  }
+}

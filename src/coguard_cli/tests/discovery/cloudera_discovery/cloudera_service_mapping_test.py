@@ -4,7 +4,8 @@ Tests for the functions in the cloudera_service_mapping module
 
 import unittest
 from coguard_cli.discovery.cloudera_discovery.cloudera_service_mapping import \
-    CLOUDERA_SERVICE_TYPE_TO_SOFTWARE, CONFIG_FILE_OWNER_BY_NAME, \
+    CLOUDERA_SERVICE_TYPE_TO_SOFTWARE, COGUARD_SERVICE_NAME_BY_SOFTWARE, \
+    CONFIG_FILE_OWNER_BY_NAME, \
     KNOWN_SOFTWARE_NAMES, \
     REVIEWED_CLOUDERA_SERVICE_TYPES, _without_major_version, \
     coguard_service_name, config_file_type, create_cluster_service_identifier, \
@@ -32,8 +33,8 @@ class TestClouderaServiceMapping(unittest.TestCase):
         """
         self.assertEqual(coguard_service_name("HIVE_ON_TEZ"), "hive")
         self.assertEqual(coguard_service_name("HIVE_LLAP"), "hive")
-        self.assertEqual(coguard_service_name("SPARK3_ON_YARN"), "spark")
-        self.assertEqual(coguard_service_name("SPARK2_ON_YARN"), "spark")
+        self.assertEqual(coguard_service_name("SPARK3_ON_YARN"), "apache_spark")
+        self.assertEqual(coguard_service_name("SPARK2_ON_YARN"), "apache_spark")
         self.assertEqual(coguard_service_name("LIVY_FOR_SPARK3"), "livy")
         self.assertEqual(coguard_service_name("SQOOP_CLIENT"), "sqoop")
         self.assertEqual(coguard_service_name(" hive_on_tez "), "hive")
@@ -43,8 +44,8 @@ class TestClouderaServiceMapping(unittest.TestCase):
         A major version Cloudera has not released yet is recognized, because the
         version is what it carries in the type.
         """
-        self.assertEqual(coguard_service_name("SPARK4_ON_YARN"), "spark")
-        self.assertEqual(coguard_service_name("SPARK10_ON_YARN"), "spark")
+        self.assertEqual(coguard_service_name("SPARK4_ON_YARN"), "apache_spark")
+        self.assertEqual(coguard_service_name("SPARK10_ON_YARN"), "apache_spark")
         self.assertEqual(coguard_service_name("LIVY_FOR_SPARK4"), "livy")
 
     def test_a_relaxed_lookup_resolves_to_a_known_service_name(self):
@@ -58,9 +59,19 @@ class TestClouderaServiceMapping(unittest.TestCase):
         ]:
             self.assertIn(
                 coguard_service_name(cloudera_service_type),
-                KNOWN_SOFTWARE_NAMES,
+                {COGUARD_SERVICE_NAME_BY_SOFTWARE.get(name, name)
+                 for name in KNOWN_SOFTWARE_NAMES},
                 f"{cloudera_service_type} resolved to a name nothing describes"
             )
+
+    def test_coguard_service_name_uses_the_back_end_names(self):
+        """
+        Software the CoGuard back-end knows under a different service name is
+        reported under the back-end's name, so that the back-end's rules apply.
+        """
+        self.assertEqual(coguard_service_name("SPARK3_ON_YARN"), "apache_spark")
+        self.assertEqual(coguard_service_name("NIFI"), "apache_nifi")
+        self.assertEqual(coguard_service_name("KAFKA"), "kafka")
 
     def test_the_versionless_lookup_table_is_unambiguous(self):
         """
@@ -83,7 +94,7 @@ class TestClouderaServiceMapping(unittest.TestCase):
         that software.
         """
         self.assertEqual(coguard_service_name("HIVE_ON_FLINK"), "hive")
-        self.assertEqual(coguard_service_name("SPARK5_ON_KUBERNETES"), "spark")
+        self.assertEqual(coguard_service_name("SPARK5_ON_KUBERNETES"), "apache_spark")
         self.assertEqual(coguard_service_name("LIVY_FOR_SPARK4"), "livy")
         self.assertEqual(coguard_service_name("IMPALA_ON_OZONE"), "impala")
 

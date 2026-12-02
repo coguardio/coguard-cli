@@ -144,6 +144,26 @@ class TestConfigFileFinderAnsible(unittest.TestCase):
                 "foo.txt"
             ))
 
+    def test_is_valid_ansible_file_in_every_role_folder(self):
+        """
+        Every folder of an Ansible role marks a YAML file inside it as an Ansible
+        file. This guards against the folder names being concatenated accidentally.
+        """
+        for role_folder in ["tasks", "handlers", "templates", "files",
+                            "vars", "defaults", "meta"]:
+            with unittest.mock.patch(
+                    'os.path.abspath',
+                    new_callable=lambda folder=role_folder:
+                    lambda location: f"/foo/role/{folder}/main.yml"), \
+                    unittest.mock.patch(
+                        ('coguard_cli.discovery.config_file_finders.'
+                         'does_config_yaml_contain_required_keys'),
+                        new_callable=lambda: lambda location, lst: True):
+                self.assertTrue(
+                    ConfigFileFinderAnsible().is_valid_ansible_file("main.yml"),
+                    f"A YAML file in {role_folder}/ was not recognized"
+                )
+
     def test_is_valid_ansible_file_actual_playbook(self):
         """
         Testing an actual playbook.
