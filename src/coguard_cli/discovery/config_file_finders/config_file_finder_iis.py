@@ -14,6 +14,19 @@ import coguard_cli.discovery.config_file_finders as cff_util
 from coguard_cli.util import convert_string_to_posix_path
 from coguard_cli.print_colors import COLOR_CYAN, COLOR_TERMINATION
 
+# The default file names as known by the CoGuard back-end, keyed by their lower case
+# version. Windows file names are case-insensitive, and the casing differs between
+# IIS installations (e.g. `administration.config` vs `Administration.config`).
+IIS_DEFAULT_FILE_NAMES = {
+    file_name.lower(): file_name for file_name in [
+        "ApplicationHost.config",
+        "Administration.config",
+        "Redirection.config",
+        "machine.config",
+        "web.config"
+    ]
+}
+
 class ConfigFileFinderIis(ConfigFileFinder):
     """
     The class to find iis configuration files within a file system.
@@ -63,7 +76,7 @@ class ConfigFileFinderIis(ConfigFileFinder):
             "configFileList": [
                 {
                     "fileName": file_name,
-                    "defaultFileName": file_name,
+                    "defaultFileName": IIS_DEFAULT_FILE_NAMES.get(file_name.lower(), file_name),
                     "subPath": f"./{convert_string_to_posix_path(loc_within_machine)}",
                     "configFileType": "xml"
                 }
@@ -90,22 +103,16 @@ class ConfigFileFinderIis(ConfigFileFinder):
         """
         See the documentation of ConfigFileFinder for reference.
         """
-        standard_names = [
-            "ApplicationHost.config",
-            "administration.config",
-            "Redirection.config",
-            "machine.config",
-            "web.config"
-        ]
         result_files = []
         logging.debug("Attempting to find the standard names in the file system")
         for (dir_path, _, file_names) in os.walk(path_to_file_system):
-            for standard_name in standard_names:
-                logging.debug("Checking if %s is in %s",
-                              standard_name,
-                              json.dumps(file_names))
-                if standard_name in file_names:
-                    result_files.append(os.path.join(dir_path, standard_name))
+            logging.debug("Checking if any of %s is in %s",
+                          json.dumps(list(IIS_DEFAULT_FILE_NAMES.values())),
+                          json.dumps(file_names))
+            result_files.extend(
+                os.path.join(dir_path, file_name) for file_name in file_names
+                if file_name.lower() in IIS_DEFAULT_FILE_NAMES
+            )
         logging.debug("Found the following files with standard names in the file system: %s",
                       result_files)
         results = []

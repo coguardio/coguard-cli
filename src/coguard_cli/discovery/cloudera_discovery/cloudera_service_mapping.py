@@ -43,6 +43,15 @@ CLOUDERA_SERVICE_TYPE_TO_SOFTWARE = {
     "SQOOP_CLIENT": "sqoop",
 }
 
+# The software names above are Cloudera's vocabulary. Where the CoGuard back-end knows
+# the same software under a different service name (see `supported_services.json` in
+# the back-end), the name is translated as the very last step, so that the rules of
+# the back-end apply. The vocabulary checks below keep operating on Cloudera's names.
+COGUARD_SERVICE_NAME_BY_SOFTWARE = {
+    "spark": "apache_spark",
+    "nifi": "apache_nifi",
+}
+
 # The major version of the packaged software, where Cloudera carries it in the
 # service type: the `3` of `SPARK3_ON_YARN` and of `LIVY_FOR_SPARK3`.
 CLOUDERA_MAJOR_VERSION_IN_TYPE = re.compile(r"(?<=[A-Z])\d+(?=_|$)")
@@ -194,7 +203,9 @@ def coguard_service_name(cloudera_service_type: str) -> str:
     The exceptions are the types under which Cloudera packages software of a
     different name, and they are translated via
     :data:`CLOUDERA_SERVICE_TYPE_TO_SOFTWARE`, so that `HIVE_ON_TEZ` becomes
-    `hive` and `SPARK3_ON_YARN` becomes `spark`.
+    `hive` and `SPARK3_ON_YARN` becomes `spark`. Finally, names the CoGuard back-end
+    knows differently are translated via :data:`COGUARD_SERVICE_NAME_BY_SOFTWARE`,
+    so `spark` is reported as `apache_spark`.
 
     That table is a translation of a vocabulary Cloudera controls, not a guess
     about a customer's cluster: the type of a service is fixed by its descriptor,
@@ -229,8 +240,9 @@ def coguard_service_name(cloudera_service_type: str) -> str:
             normalized,
             software
         )
-        return software
-    return normalized.lower()
+    else:
+        software = normalized.lower()
+    return COGUARD_SERVICE_NAME_BY_SOFTWARE.get(software, software)
 
 
 def _software_of_qualified_type(

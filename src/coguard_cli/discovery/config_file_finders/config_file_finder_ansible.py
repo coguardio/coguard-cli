@@ -70,8 +70,8 @@ class ConfigFileFinderAnsible(ConfigFileFinder):
             "tasks",
             "handlers",
             "templates",
-            "files"
-            "vars"
+            "files",
+            "vars",
             "defaults",
             "meta"
         ]

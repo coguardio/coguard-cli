@@ -3,7 +3,8 @@ This module contains a factory to produce the config file finder
 instances needed to check a given container.
 """
 
-from typing import Generator
+import inspect
+from typing import Generator, Type
 
 #pylint: disable=unused-import
 from coguard_cli.discovery.config_file_finders.config_file_finder_nginx \
@@ -67,6 +68,49 @@ from coguard_cli.discovery.config_file_finders.config_file_finder_open_afs \
     import ConfigFileFinderOpenAfs
 from coguard_cli.discovery.config_file_finders.config_file_finder_pulumi \
     import ConfigFileFinderPulumi
+from coguard_cli.discovery.config_file_finders.config_file_finder_hadoop \
+    import ConfigFileFinderHadoop
+from coguard_cli.discovery.config_file_finders.config_file_finder_chef \
+    import ConfigFileFinderChef
+from coguard_cli.discovery.config_file_finders.config_file_finder_azure_resource_manager \
+    import ConfigFileFinderAzureResourceManager
+from coguard_cli.discovery.config_file_finders.config_file_finder_openvpn \
+    import ConfigFileFinderOpenvpn
+from coguard_cli.discovery.config_file_finders.config_file_finder_spark \
+    import ConfigFileFinderSpark
+from coguard_cli.discovery.config_file_finders.config_file_finder_druid \
+    import ConfigFileFinderDruid
+from coguard_cli.discovery.config_file_finders.config_file_finder_jenkins \
+    import ConfigFileFinderJenkins
+from coguard_cli.discovery.config_file_finders.config_file_finder_ozone \
+    import ConfigFileFinderOzone
+from coguard_cli.discovery.config_file_finders.config_file_finder_hive \
+    import ConfigFileFinderHive
+from coguard_cli.discovery.config_file_finders.config_file_finder_yarn \
+    import ConfigFileFinderYarn
+from coguard_cli.discovery.config_file_finders.config_file_finder_hbase \
+    import ConfigFileFinderHbase
+from coguard_cli.discovery.config_file_finders.config_file_finder_zookeeper \
+    import ConfigFileFinderZookeeper
+from coguard_cli.discovery.config_file_finders.config_file_finder_knox \
+    import ConfigFileFinderKnox
+from coguard_cli.discovery.config_file_finders.config_file_finder_ranger \
+    import ConfigFileFinderRanger
+from coguard_cli.discovery.config_file_finders.config_file_finder_atlas \
+    import ConfigFileFinderAtlas
+from coguard_cli.discovery.config_file_finders.config_file_finder_solr \
+    import ConfigFileFinderSolr
+from coguard_cli.discovery.config_file_finders.config_file_finder_nifi \
+    import ConfigFileFinderNifi
+
+def _all_subclasses(cls: Type) -> Generator[Type, None, None]:
+    """
+    Recursively yields all subclasses of `cls`. Finders may inherit from
+    intermediate base classes like `ConfigFileFinderByFileName`.
+    """
+    for subclass in cls.__subclasses__():
+        yield subclass
+        yield from _all_subclasses(subclass)
 
 def config_file_finder_factory() -> Generator[ConfigFileFinder, None, None]:
     """
@@ -74,5 +118,6 @@ def config_file_finder_factory() -> Generator[ConfigFileFinder, None, None]:
 
     :returns: A generator continuously yielding subclasses of :class:`ConfigFileFinder`.
     """
-    for cls in ConfigFileFinder.__subclasses__():
-        yield cls()
+    for cls in _all_subclasses(ConfigFileFinder):
+        if not inspect.isabstract(cls):
+            yield cls()
