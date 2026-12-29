@@ -297,5 +297,10 @@
       "nifi.properties": "properties",
       "bootstrap.conf": "properties"
     }
+  },
+  "hostapd": {
+    "mandatoryFilesAndTypes": {
+      "hostapd.conf": "hostapd"
+    }
   }
 }

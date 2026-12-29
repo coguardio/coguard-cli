@@ -374,6 +374,7 @@ can be found
     - GitHub Actions
     - Grafana
     - Helm
+    - hostapd (Wi-Fi access points)
     - Jenkins
     - Kerberos
     - Kubernetes
