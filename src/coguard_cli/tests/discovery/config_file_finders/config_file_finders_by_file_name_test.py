@@ -18,6 +18,8 @@ from coguard_cli.discovery.config_file_finders.config_file_finder_druid \
     import ConfigFileFinderDruid
 from coguard_cli.discovery.config_file_finders.config_file_finder_hadoop \
     import ConfigFileFinderHadoop
+from coguard_cli.discovery.config_file_finders.config_file_finder_hostapd \
+    import ConfigFileFinderHostapd
 from coguard_cli.discovery.config_file_finders.config_file_finder_hive \
     import ConfigFileFinderHive
 from coguard_cli.discovery.config_file_finders.config_file_finder_jenkins \
@@ -82,6 +84,47 @@ class TestConfigFileFindersByFileName(unittest.TestCase):
             ("vpn/office.ovpn", "client.conf"),
             ("vpn/roadwarrior.conf", "client.conf"),
         })
+
+    def test_hostapd(self):
+        """
+        hostapd configurations are found by their default name, the `hostapd-<suffix>`
+        scheme of OpenWrt and per-interface files in a hostapd folder. Other `.conf`
+        files are ignored, in particular wpa_supplicant configurations. (None of the
+        files is in a standard location, so that the file system search is used.)
+        """
+        conf = "interface=wlan0\nhw_mode=g\nchannel=6\nssid=test\n"
+        self._write("ap/hostapd/hostapd.conf", conf)
+        self._write("ap/hostapd/notes.conf", "some = thing\n")
+        self._write("ap/hostapd/wpa_supplicant.conf", "ctrl_interface=/run\ninterface=x\n")
+        self._write("deb/etc/hostapd/wlan1.conf", "interface=wlan1\nhw_mode=a\n")
+        self._write("openwrt/var/run/hostapd-phy0.conf", conf)
+        self._write("srv/app/wlan0.conf", conf)
+        self.assertSetEqual(self._found(ConfigFileFinderHostapd()), {
+            ("ap/hostapd/hostapd.conf", "hostapd.conf"),
+            ("deb/etc/hostapd/wlan1.conf", "hostapd.conf"),
+            ("openwrt/var/run/hostapd-phy0.conf", "hostapd.conf"),
+        })
+
+    def test_hostapd_standard_location(self):
+        """
+        `/etc/hostapd.conf` is found, but other configuration files in `/etc` are not
+        attributed to hostapd, even if they look similar.
+        """
+        self._write("etc/hostapd.conf", "interface=wlan0\nhw_mode=g\n")
+        self._write("etc/wpa_supplicant.conf", "ctrl_interface=/run\nnetwork={\n}\n")
+        self._write("etc/dhcpcd.conf", "interface wlan0\n")
+        self._write("etc/resolv.conf", "nameserver 127.0.0.1\n")
+        finder = ConfigFileFinderHostapd()
+        result = finder.check_for_config_files_in_standard_location(self.file_system)
+        self.assertIsNotNone(result)
+        manifest, temp_location = result
+        self.temp_locations.append(temp_location)
+        self.assertEqual(manifest["serviceName"], "hostapd")
+        self.assertListEqual(
+            [(entry["fileName"], entry["defaultFileName"], entry["configFileType"])
+             for entry in manifest["configFileList"]],
+            [("hostapd.conf", "hostapd.conf", "hostapd")]
+        )
 
     def test_jenkins(self):
         """
