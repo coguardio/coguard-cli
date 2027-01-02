@@ -104,6 +104,8 @@ from coguard_cli.discovery.config_file_finders.config_file_finder_nifi \
     import ConfigFileFinderNifi
 from coguard_cli.discovery.config_file_finders.config_file_finder_hostapd \
     import ConfigFileFinderHostapd
+from coguard_cli.discovery.config_file_finders.config_file_finder_prime_rl \
+    import ConfigFileFinderPrimeRl
 
 def _all_subclasses(cls: Type) -> Generator[Type, None, None]:
     """

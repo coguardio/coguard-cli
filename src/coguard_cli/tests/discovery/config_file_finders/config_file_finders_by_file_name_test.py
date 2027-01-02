@@ -22,6 +22,8 @@ from coguard_cli.discovery.config_file_finders.config_file_finder_hostapd \
     import ConfigFileFinderHostapd
 from coguard_cli.discovery.config_file_finders.config_file_finder_hive \
     import ConfigFileFinderHive
+from coguard_cli.discovery.config_file_finders.config_file_finder_prime_rl \
+    import ConfigFileFinderPrimeRl
 from coguard_cli.discovery.config_file_finders.config_file_finder_jenkins \
     import ConfigFileFinderJenkins
 from coguard_cli.discovery.config_file_finders.config_file_finder_nifi \
@@ -125,6 +127,45 @@ class TestConfigFileFindersByFileName(unittest.TestCase):
              for entry in manifest["configFileList"]],
             [("hostapd.conf", "hostapd.conf", "hostapd")]
         )
+
+    def test_prime_rl(self):
+        """
+        prime-rl configurations are found by the entrypoint they are named after, if
+        they look like prime-rl configurations, or by their `mode` field. Other TOML
+        files, including other projects' files named like an entrypoint and the
+        hardware overlays of the prime-rl recipes, are ignored.
+        """
+        self._write("examples/reverse-text/rl.toml",
+                    'mode = "rl"\n\n[model]\nname = "x"\n\n[orchestrator]\nbatch_size = 8\n')
+        self._write("examples/reverse-text/sft.toml",
+                    '[model]\nname = "x"\n\n[[data.source]]\nname = "d"\n'
+                    '\n[[eval.source]]\nenv.taskset.id = "reverse-text"\n')
+        self._write("examples/reverse-text/eval.toml",
+                    '# Local eval\n#\n#   uv run eval @ examples/reverse-text/eval.toml\n'
+                    'model = "x"\n\n[client]\nbase_url = "http://localhost:8000/v1"\n')
+        self._write("recipes/glm/infer.toml", '[slurm]\n\n[vllm]\nmodel = "zai-org/GLM"\n')
+        self._write("recipes/glm/sft_lora.toml", '[model]\nname = "x"\n\n[trainer.model.lora]\n')
+        self._write("recipes/glm/inference-fp8.toml", '[vllm]\nmodel = "zai-org/GLM"\n')
+        self._write("recipes/glm/distill.toml", 'mode = "sft"\n\n[model]\nname = "x"\n')
+        self._write("recipes/glm/gpu/rl/h200.toml",
+                    '#   uv run rl @ recipes/glm/rl.toml @ recipes/glm/gpu/rl/h200.toml\n'
+                    '\n[deployment]\nnum_train_nodes = 2\n\n[trainer.model]\ncp = 4\n')
+        self._write("dev/setup/sft.toml",
+                    'max_steps = 5\n\n[model]\nname = "x"\n\n[data.fake]\nbatch_size = 2\n')
+        self._write("other/rl.toml", '[agent]\nlearning_rate = 0.1\n')
+        self._write("other/eval.toml", '[metrics]\naccuracy = true\n')
+        self._write("pyproject.toml", '[project]\nname = "x"\nmode = "rl"\n')
+        self._write("site/netlify.toml", '[build]\ncommand = "make"\n')
+        self.assertSetEqual(self._found(ConfigFileFinderPrimeRl()), {
+            ("examples/reverse-text/rl.toml", "rl.toml"),
+            ("examples/reverse-text/sft.toml", "sft.toml"),
+            ("examples/reverse-text/eval.toml", "eval.toml"),
+            ("recipes/glm/infer.toml", "infer.toml"),
+            ("recipes/glm/sft_lora.toml", "sft.toml"),
+            ("recipes/glm/inference-fp8.toml", "infer.toml"),
+            ("recipes/glm/distill.toml", "sft.toml"),
+            ("dev/setup/sft.toml", "sft.toml"),
+        })
 
     def test_jenkins(self):
         """
