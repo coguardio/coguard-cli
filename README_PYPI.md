@@ -381,6 +381,7 @@ can be found
     - OpenTelemetry Collector
     - OpenVPN
     - PostgreSQL
+    - prime-rl (RL training of LLMs)
     - Pulumi
     - RabbitMQ
     - Redis

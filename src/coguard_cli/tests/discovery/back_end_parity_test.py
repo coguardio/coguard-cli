@@ -77,6 +77,14 @@ FILE_CONTENTS = {
     ),
     # The ACL file is found through the `aclfile` directive of `redis.conf`.
     ("redis", "redis.conf"): "port 6379\naclfile /redis/conf/aclfile.conf\n",
+    ("prime_rl", "rl.toml"): (
+        "[model]\nname = \"Qwen/Qwen3-0.6B\"\n\n[orchestrator]\nbatch_size = 128\n"
+    ),
+    ("prime_rl", "sft.toml"): "mode = \"sft\"\n\n[model]\nname = \"Qwen/Qwen3-0.6B\"\n",
+    ("prime_rl", "infer.toml"): "[vllm]\nmodel = \"Qwen/Qwen3-0.6B\"\n",
+    ("prime_rl", "eval.toml"): (
+        "mode = \"eval\"\n\n[client]\nbase_url = \"http://localhost:8000/v1\"\n"
+    ),
 }
 
 def load_supported_services():

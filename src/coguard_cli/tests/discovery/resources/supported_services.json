@@ -302,5 +302,13 @@
     "mandatoryFilesAndTypes": {
       "hostapd.conf": "hostapd"
     }
+  },
+  "prime_rl": {
+    "mandatoryFilesAndTypes": {
+      "rl.toml": "toml",
+      "sft.toml": "toml",
+      "infer.toml": "toml",
+      "eval.toml": "toml"
+    }
   }
 }
